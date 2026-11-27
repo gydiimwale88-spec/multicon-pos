@@ -267,6 +267,8 @@
     const CFG_KEY = "multicon_supabase_cfg_v1";
     const AGENT_KEY = "multicon_agent_name_v1";
     const TABLE = "vouchers";
+    const getPkg = v => v.package || v.plan || v.profile || "Standard";
+const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
 
     let cfg = Object.assign({ url: "", key: "", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
     let allVouchers = [];
