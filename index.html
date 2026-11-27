@@ -494,4 +494,149 @@
         await loadVouchers();
       } catch (e) {
         alert("Error cancelling: " + e.message);
-  
+      }
+    }
+
+    function renderCredit() {
+      const unpaid = allVouchers.filter(v => v.status === "sold" && v.payment_status === "unpaid");
+      const total = unpaid.reduce((s, v) => s + Number(v.price || 0), 0);
+      document.getElementById("credit-count").textContent = unpaid.length;
+      document.getElementById("credit-total").textContent = "$" + total.toFixed(2);
+
+      const list = document.getElementById("credit-list");
+      if (!unpaid.length) {
+        list.innerHTML = "<p>No unpaid credit balances.</p>";
+        return;
+      }
+      list.innerHTML = unpaid.map(v => `
+        <div class="list-item">
+          <div class="list-top">
+            <strong>${escapeHtml(v.customer_name || "Unknown")}</strong>
+            <span class="badge badge-unpaid">$${Number(v.price).toFixed(2)} Unpaid</span>
+          </div>
+          <div>Phone: ${escapeHtml(v.customer_phone || "-")}</div>
+          <div>Plan: ${escapeHtml(v.package)} • Code: <strong>${escapeHtml(v.code)}</strong></div>
+          <div style="font-size:14px; color:var(--muted);">Issued by ${escapeHtml(v.sold_by || "-")}</div>
+          <button class="btn btn-success" style="margin-top:8px; padding:10px;" onclick="markCreditPaid('${v.id}')">Mark Paid</button>
+        </div>
+      `).join("");
+    }
+
+    async function markCreditPaid(id) {
+      if (!confirm("Confirm cash received for this credit voucher?")) return;
+      try {
+        await sbFetch(`${TABLE}?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            payment_status: "paid",
+            paid_at: new Date().toISOString()
+          })
+        });
+        await loadVouchers();
+        renderCredit();
+      } catch (e) {
+        alert("Error updating payment: " + e.message);
+      }
+    }
+
+    function renderLookup() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const list = document.getElementById("lookup-list");
+      const matches = allVouchers.filter(v =>
+        v.status !== "unsold" && (
+          !q ||
+          (v.customer_name || "").toLowerCase().includes(q) ||
+          (v.customer_phone || "").toLowerCase().includes(q) ||
+          (v.code || "").toLowerCase().includes(q)
+        )
+      ).slice(0, 30);
+
+      if (!matches.length) {
+        list.innerHTML = "<p>No matching vouchers found.</p>";
+        return;
+      }
+      list.innerHTML = matches.map(v => `
+        <div class="list-item">
+          <div class="list-top">
+            <strong>${escapeHtml(v.customer_name || "No Name")}</strong>
+            <span class="badge ${v.payment_status === "unpaid" ? "badge-unpaid" : "badge-paid"}">${escapeHtml(v.payment_status || "paid")}</span>
+          </div>
+          <div class="token-code" style="font-size:26px; text-align:left;">${escapeHtml(v.code)}</div>
+          <div>${escapeHtml(v.package)} ($${Number(v.price).toFixed(2)}) • Phone: ${escapeHtml(v.customer_phone || "-")}</div>
+          <div style="font-size:14px; color:var(--muted);">Agent: ${escapeHtml(v.sold_by || "-")}</div>
+        </div>
+      `).join("");
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("admin-pin-input").value;
+      if (pin !== String(cfg.adminPin || "1234")) return alert("Incorrect PIN");
+      adminUnlocked = true;
+      document.getElementById("admin-lock").style.display = "none";
+      document.getElementById("admin-panel").style.display = "block";
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const sold = allVouchers.filter(v => v.status === "sold");
+      const unsold = allVouchers.filter(v => v.status === "unsold");
+      const cash = sold.filter(v => v.payment_status !== "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
+      const credit = sold.filter(v => v.payment_status === "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
+
+      document.getElementById("stat-cash").textContent = "$" + cash.toFixed(2);
+      document.getElementById("stat-credit").textContent = "$" + credit.toFixed(2);
+      document.getElementById("stat-sold").textContent = sold.length;
+      document.getElementById("stat-unsold").textContent = unsold.length;
+
+      const tiers = new Map();
+      sold.forEach(v => {
+        const k = `${v.package} ($${Number(v.price).toFixed(2)})`;
+        tiers.set(k, (tiers.get(k) || 0) + 1);
+      });
+      document.getElementById("tier-breakdown").innerHTML = Array.from(tiers.entries())
+        .map(([k, count]) => `<div style="padding:6px 0; border-top:1px solid var(--border);"><strong>${escapeHtml(k)}:</strong> ${count} sold</div>`)
+        .join("");
+    }
+
+    async function importCodes() {
+      const pkg = document.getElementById("imp-pkg").value.trim();
+      const price = parseFloat(document.getElementById("imp-price").value);
+      const lines = document.getElementById("imp-codes").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!pkg || isNaN(price) || !lines.length) return alert("Fill in package, price, and at least one code.");
+
+      const rows = lines.map(code => ({
+        code,
+        package: pkg,
+        price,
+        status: "unsold",
+        payment_status: "paid"
+      }));
+
+      try {
+        await sbFetch(TABLE, { method: "POST", body: JSON.stringify(rows) });
+        document.getElementById("imp-codes").value = "";
+        alert(`Uploaded ${rows.length} vouchers!`);
+        await loadVouchers();
+      } catch (e) {
+        alert("Upload failed: " + e.message);
+      }
+    }
+
+    function saveConnection() {
+      cfg.url = document.getElementById("sb-url").value.trim();
+      cfg.key = document.getElementById("sb-key").value.trim();
+      cfg.adminPin = document.getElementById("sb-pin").value.trim() || "1234";
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      loadVouchers();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    loadVouchers();
+  </script>
+</body>
+</html>
