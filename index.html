@@ -325,7 +325,7 @@
         renderPending();
         if (adminUnlocked) renderAdmin();
       } catch (e) {
-        badge.textContent = "e.message";
+        badge.textContent = e.message;
         badge.className = "sync-badge sync-err";
         console.error(e);
       }
