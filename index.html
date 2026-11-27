@@ -318,7 +318,7 @@
     async function loadVouchers() {
       const badge = document.getElementById("sync-status");
       try {
-        allVouchers = await (`${TABLE}?select=*`);
+        allVouchers = await sbFetch(`${TABLE}?select=*`);
         badge.textContent = "Cloud Sync: OK";
         badge.className = "sync-badge sync-ok";
         renderPlans();
