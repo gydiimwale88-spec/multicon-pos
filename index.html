@@ -5,126 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multicon Hotspot POS</title>
   <style>
-    :root {
-      --primary: #0f172a;
-      --accent: #1d4ed8;
-      --success: #15803d;
-      --warning: #b45309;
-      --danger: #b91c1c;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.4; }
-    header {
-      background: var(--primary); color: #fff; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 20px; font-weight: 800; }
-    .sync-badge {
-      font-size: 14px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-      background: #334155; color: #fff;
-    }
-    .sync-ok { background: var(--success); }
-    .sync-err { background: var(--danger); }
-
-    nav {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      padding: 10px; background: #e2e8f0; position: sticky; top: 0; z-index: 10;
-    }
-    nav button {
-      padding: 12px 6px; border: 2px solid transparent; border-radius: 10px;
-      background: #fff; color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    nav button.active { background: var(--accent); color: #fff; }
-
-    main { max-width: 680px; margin: 0 auto; padding: 12px; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .sync-badge { font-size: 12px; padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .sync-ok { background: #16a34a; color: #fff; }
+    .sync-err { background: #dc2626; color: #fff; }
+    nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px; background: #e2e8f0; }
+    nav button { padding: 10px 6px; border: none; border-radius: 10px; background: #fff; font-weight: 600; color: #0f172a; cursor: pointer; }
+    nav button.active { background: #1d4ed8; color: #fff; }
+    main { padding: 12px 16px 40px; max-width: 560px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .tab { display: none; }
     .tab.active { display: block; }
-
-    .card {
-      background: var(--card); border: 2px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px;
-    }
-    .card h2 { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
-
-    label { display: block; font-weight: 800; margin-bottom: 6px; font-size: 16px; }
-    input, select, textarea {
-      width: 100%; padding: 12px; font-size: 18px; border: 2px solid #94a3b8;
-      border-radius: 10px; margin-bottom: 12px; background: #fff; color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .plan-btn {
-      padding: 14px 10px; border: 2px solid #94a3b8; border-radius: 12px;
-      background: #fff; text-align: left; cursor: pointer;
-    }
-    .plan-btn.selected { border-color: var(--accent); background: #eff6ff; }
-    .plan-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .plan-name { font-size: 18px; font-weight: 800; display: block; }
-    .plan-meta { font-size: 15px; font-weight: 700; color: var(--muted); }
-
-    .pay-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .pay-btn {
-      padding: 12px; border: 2px solid #94a3b8; border-radius: 10px;
-      background: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
-    }
-    .pay-btn.selected.cash { background: var(--success); color: #fff; border-color: var(--success); }
-    .pay-btn.selected.credit { background: var(--warning); color: #fff; border-color: var(--warning); }
-
-    .btn {
-      width: 100%; padding: 15px; border: none; border-radius: 12px;
-      font-size: 18px; font-weight: 800; cursor: pointer; margin-bottom: 8px;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-secondary { background: #334155; color: #fff; }
-
-    .token-box {
-      background: #f8fafc; border: 3px solid var(--primary); border-radius: 14px;
-      padding: 16px; text-align: center; margin: 12px 0;
-    }
-    .token-code {
-      font-size: 34px; font-weight: 900; letter-spacing: 3px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #000; margin: 8px 0; word-break: break-all;
-    }
-    .token-sub { font-size: 16px; font-weight: 700; color: var(--muted); }
-
-    .list-item {
-      border: 2px solid var(--border); border-radius: 12px; padding: 12px;
-      margin-bottom: 10px; background: #fff;
-    }
-    .list-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 800;
-      text-transform: uppercase;
-    }
-    .badge-unpaid { background: #fef3c7; color: #92400e; }
-    .badge-paid { background: #dcfce7; color: #166534; }
-    .badge-pending { background: #fee2e2; color: #991b1b; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .stat-box { background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 12px; }
-    .stat-label { font-size: 14px; font-weight: 700; color: var(--muted); }
-    .stat-val { font-size: 24px; font-weight: 900; }
-
-    .alert {
-      padding: 12px; border-radius: 10px; font-weight: 700; margin-bottom: 12px;
-      background: #fef3c7; color: #92400e; border: 2px solid #f59e0b;
-    }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+    .plans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .plan-btn { padding: 12px; border: 2px solid #cbd5e1; border-radius: 12px; background: #f8fafc; text-align: left; cursor: pointer; }
+    .plan-btn.selected { border-color: #1d4ed8; background: #eff6ff; }
+    .plan-btn strong { display: block; font-size: 15px; }
+    .plan-btn span { font-size: 12px; color: #475569; }
+    .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .pay-btn { padding: 11px; border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; }
+    .pay-btn.selected.cash { border-color: #16a34a; background: #16a34a; color: #fff; }
+    .pay-btn.selected.credit { border-color: #d97706; background: #fef3c7; color: #92400e; }
+    .primary-btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 12px; background: #1d4ed8; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .secondary-btn { width: 100%; margin-top: 8px; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; font-weight: 600; cursor: pointer; }
+    .ok-btn { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: 600; cursor: pointer; }
+    .ticket-box { background: #0f172a; color: #fff; border-radius: 12px; padding: 16px; text-align: center; margin-top: 14px; }
+    .ticket-code { font-size: 26px; font-weight: 800; letter-spacing: 2px; margin: 8px 0; color: #38bdf8; }
+    .row-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .row-item:last-child { border-bottom: none; }
+    .muted { font-size: 12px; color: #64748b; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .stat-box strong { display: block; font-size: 18px; }
   </style>
 </head>
 <body>
   <header>
     <h1>Multicon Hotspot</h1>
-    <span id="sync-status" class="sync-badge">Connecting...</span>
+    <span id="sync-status" class="sync-badge sync-err">Connecting...</span>
   </header>
 
   <nav>
@@ -135,129 +58,87 @@
   </nav>
 
   <main>
-    <!-- SELL TAB -->
     <section id="tab-sell" class="tab active">
-      <div id="pending-banner" class="card" style="display:none; border-color: var(--warning);">
-        <h2>Pending Print Confirmation</h2>
-        <div id="pending-list"></div>
+      <div id="pending-banner" class="card" style="display:none; border:2px solid #d97706;">
+        <h2>Pending Print Ticket</h2>
+        <div id="pending-details" class="muted"></div>
+        <button class="primary-btn" onclick="printCurrentTicket()">Print Pending Receipt</button>
+        <button class="secondary-btn" onclick="cancelPendingTicket()">Release Back to Stock</button>
       </div>
 
       <div class="card">
         <h2>1. Select Package</h2>
-        <div id="plan-grid" class="plan-grid"></div>
+        <div id="plans-container" class="plans-grid"></div>
 
         <h2>2. Customer & Payment</h2>
-        <label for="cust-name">Customer Name (Required)</label>
-        <input type="text" id="cust-name" placeholder="Full name" autocomplete="off" />
+        <label>Customer Name (Required)</label>
+        <input id="cust-name" type="text" placeholder="Full name" />
 
-        <label for="cust-phone">Phone Number (Optional / Required for Credit)</label>
-        <input type="tel" id="cust-phone" placeholder="e.g. 0771234567" autocomplete="off" />
+        <label>Phone Number (Optional / Required for Credit)</label>
+        <input id="cust-phone" type="tel" placeholder="e.g. 0771234567" />
 
         <label>Payment Type</label>
-        <div class="pay-toggle">
-          <button type="button" id="pay-cash" class="pay-btn selected cash" onclick="setPayType('paid')">Cash Paid</button>
-          <button type="button" id="pay-credit" class="pay-btn" onclick="setPayType('unpaid')">Credit (Pay Later)</button>
+        <div class="pay-row">
+          <button id="pay-cash" type="button" class="pay-btn selected cash" onclick="setPayType('paid')">Cash Paid</button>
+          <button id="pay-credit" type="button" class="pay-btn" onclick="setPayType('unpaid')">Credit (Pay Later)</button>
         </div>
 
-        <label for="agent-name">Agent Name</label>
-        <input type="text" id="agent-name" placeholder="Your name" />
+        <label>Agent Name</label>
+        <input id="agent-name" type="text" placeholder="Your name" />
 
-        <button class="btn btn-primary" onclick="issueVoucher()">Issue & Print Voucher</button>
+        <button class="primary-btn" onclick="issueVoucher()">Issue & Print Voucher</button>
       </div>
 
       <div id="active-ticket-card" class="card" style="display:none;">
-        <h2>Confirm Print</h2>
-        <div class="token-box">
-          <div class="token-sub" id="ticket-pkg"></div>
-          <div class="token-code" id="ticket-code"></div>
-          <div class="token-sub" id="ticket-cust"></div>
+        <h2>Issued Voucher</h2>
+        <div class="ticket-box">
+          <div id="t-plan" class="muted" style="color:#cbd5e1;"></div>
+          <div id="t-code" class="ticket-code"></div>
+          <div id="t-meta" class="muted" style="color:#cbd5e1;"></div>
         </div>
-        <button class="btn btn-secondary" onclick="printCurrentTicket()">Print Receipt (Bluetooth)</button>
-        <button class="btn btn-success" onclick="confirmPrinted()">Confirm Printed (Mark Sold)</button>
-        <button class="btn btn-danger" onclick="cancelPending()">Cancel & Return to Stock</button>
+        <button class="primary-btn" onclick="printCurrentTicket()">Print Thermal Receipt</button>
       </div>
     </section>
 
-    <!-- CREDIT TAB -->
     <section id="tab-credit" class="tab">
       <div class="card">
-        <h2>Unpaid Credit Ledger</h2>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-label">Unpaid Customers</div>
-            <div class="stat-val" id="credit-count">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Total Owed</div>
-            <div class="stat-val" id="credit-total">$0.00</div>
-          </div>
-        </div>
+        <h2>Unpaid Credit Vouchers</h2>
         <div id="credit-list"></div>
       </div>
     </section>
 
-    <!-- LOOKUP TAB -->
     <section id="tab-lookup" class="tab">
       <div class="card">
-        <h2>Find Customer Voucher</h2>
-        <input type="text" id="search-input" placeholder="Search customer name, phone, or code..." oninput="renderLookup()" />
-        <div id="lookup-list"></div>
+        <h2>Customer / Code Lookup</h2>
+        <input id="lookup-query" type="text" placeholder="Search by customer name, phone, or code..." oninput="renderLookup()" />
+        <div id="lookup-list" style="margin-top:12px;"></div>
       </div>
     </section>
 
-    <!-- ADMIN TAB -->
     <section id="tab-admin" class="tab">
       <div id="admin-lock" class="card">
         <h2>Admin Access</h2>
-        <label for="admin-pin-input">Admin PIN</label>
-        <input type="password" id="admin-pin-input" placeholder="Enter PIN" />
-        <button class="btn btn-primary" onclick="unlockAdmin()">Unlock Admin</button>
+        <label>Enter Admin PIN</label>
+        <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN" />
+        <button class="primary-btn" onclick="unlockAdmin()">Unlock Admin</button>
       </div>
 
       <div id="admin-panel" style="display:none;">
         <div class="card">
           <h2>Sales & Stock Summary</h2>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="stat-label">Cash Collected</div>
-              <div class="stat-val" id="stat-cash">$0.00</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Credit Owed</div>
-              <div class="stat-val" id="stat-credit">$0.00</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Vouchers Sold</div>
-              <div class="stat-val" id="stat-sold">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">In Stock</div>
-              <div class="stat-val" id="stat-unsold">0</div>
-            </div>
-          </div>
-          <div id="tier-breakdown"></div>
-        </div>
-
-        <div class="card">
-          <h2>Import Vouchers</h2>
-          <label for="imp-pkg">Package Name</label>
-          <input type="text" id="imp-pkg" placeholder="e.g. 1 Day, 1 Week, 1 Month" />
-          <label for="imp-price">Price ($)</label>
-          <input type="number" id="imp-price" step="0.01" placeholder="e.g. 1.00" />
-          <label for="imp-codes">Voucher Codes (one per line)</label>
-          <textarea id="imp-codes" rows="5" placeholder="Paste codes here..."></textarea>
-          <button class="btn btn-success" onclick="importCodes()">Upload Vouchers</button>
+          <div id="admin-stats" class="stats-grid"></div>
+          <div id="admin-breakdown"></div>
         </div>
 
         <div class="card">
           <h2>Supabase Connection</h2>
-          <label for="sb-url">Supabase URL</label>
-          <input type="text" id="sb-url" placeholder="https://kqbqzfcdbkqgkpumjerh.supabase.co/rest/v1/" />
-          <label for="sb-key">Supabase Anon/Publishable Key</label>
-          <input type="password" id="sb-key" placeholder="sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr" />
-          <label for="sb-pin">Admin PIN</label>
-          <input type="text" id="sb-pin" placeholder="1234" />
-          <button class="btn btn-primary" onclick="saveConnection()">Save & Reconnect</button>
+          <label>Supabase Project URL (ends in .supabase.co)</label>
+          <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" />
+          <label>Supabase Anon / Publishable Key</label>
+          <input id="sb-key" type="text" placeholder="eyJ... or sb_publishable_..." />
+          <label>Admin PIN</label>
+          <input id="sb-pin" type="text" placeholder="1234" />
+          <button class="primary-btn" onclick="saveConfig()">Save & Reconnect</button>
         </div>
       </div>
     </section>
@@ -267,8 +148,6 @@
     const CFG_KEY = "multicon_supabase_cfg_v1";
     const AGENT_KEY = "multicon_agent_name_v1";
     const TABLE = "vouchers";
-    const getPkg = v => v.package || v.plan || v.profile || "Standard";
-const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
 
     let cfg = Object.assign({ url: "", key: "", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
     let allVouchers = [];
@@ -276,6 +155,7 @@ const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
     let payType = "paid";
     let activeTicket = null;
     let adminUnlocked = false;
+    let btDevice = null;
 
     document.getElementById("agent-name").value = localStorage.getItem(AGENT_KEY) || "";
     document.getElementById("sb-url").value = cfg.url || "";
@@ -300,11 +180,12 @@ const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
 
     async function sbFetch(path, options = {}) {
       if (!cfg.url || !cfg.key) throw new Error("Missing Supabase URL or Key");
-      const res = await fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/" + path, {
+      const baseUrl = cfg.url.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
+      const res = await fetch(baseUrl + "/rest/v1/" + path, {
         ...options,
         headers: {
-          "apikey": cfg.key,
-          "Authorization": "Bearer " + cfg.key,
+          "apikey": cfg.key.trim(),
+          "Authorization": "Bearer " + cfg.key.trim(),
           "Content-Type": "application/json",
           "Prefer": "return=representation",
           ...(options.headers || {})
@@ -327,62 +208,52 @@ const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
         renderPending();
         if (adminUnlocked) renderAdmin();
       } catch (e) {
-        badge.textContent = "sync error";
+        badge.textContent = "Sync Error";
         badge.className = "sync-badge sync-err";
         console.error(e);
       }
     }
 
     function renderPlans() {
-      const grid = document.getElementById("plan-grid");
+      const container = document.getElementById("plans-container");
+      const unsold = allVouchers.filter(v => (v.status || "").toLowerCase() === "unsold" && v.plan);
       const map = new Map();
-      allVouchers.forEach(v => {
-        const key = `${v.package}||${Number(v.price).toFixed(2)}`;
-        if (!map.has(key)) map.set(key, { key, pkg: v.package, price: Number(v.price), count: 0 });
-        if (v.status === "unsold") map.get(key).count++;
+      unsold.forEach(v => {
+        const price = Number(v.price || 0);
+        const key = `${v.plan}__${price.toFixed(2)}`;
+        if (!map.has(key)) map.set(key, { plan: v.plan, price, count: 0 });
+        map.get(key).count += 1;
       });
+      const plans = Array.from(map.values()).sort((a, b) => a.price - b.price);
+      if (!plans.length) {
+        container.innerHTML = `<div class="muted">No unsold vouchers available.</div>`;
+        return;
+      }
+      container.innerHTML = plans.map(p => {
+        const isSel = selectedPlan && selectedPlan.plan === p.plan && selectedPlan.price === p.price;
+        return `<button type="button" class="plan-btn ${isSel ? "selected" : ""}" onclick='selectPlan(${JSON.stringify(p)})'>
+          <strong>${p.plan}</strong>
+          <span>$${p.price.toFixed(2)} • ${p.count} left</span>
+        </button>`;
+      }).join("");
+    }
 
-      grid.innerHTML = "";
-      Array.from(map.values()).forEach(plan => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "plan-btn" + (selectedPlan && selectedPlan.key === plan.key ? " selected" : "");
-        btn.disabled = plan.count === 0;
-        btn.innerHTML = `<span class="plan-name">${escapeHtml(plan.pkg)}</span>
-          <span class="plan-meta">$${plan.price.toFixed(2)} • ${plan.count} left</span>`;
-        btn.onclick = () => { selectedPlan = plan; renderPlans(); };
-        grid.appendChild(btn);
-      });
+    function selectPlan(p) {
+      selectedPlan = p;
+      renderPlans();
     }
 
     function renderPending() {
-      const pending = allVouchers.filter(v => v.status === "pending_print");
+      const pending = allVouchers.find(v => v.status === "pending_print");
       const banner = document.getElementById("pending-banner");
-      const list = document.getElementById("pending-list");
-      if (!pending.length) {
+      if (!pending) {
         banner.style.display = "none";
         return;
       }
+      activeTicket = pending;
       banner.style.display = "block";
-      list.innerHTML = pending.map(v => `
-        <div class="list-item">
-          <div class="list-top">
-            <strong>${escapeHtml(v.code)} (${escapeHtml(v.package)})</strong>
-            <span class="badge badge-pending">Pending Print</span>
-          </div>
-          <div>Customer: ${escapeHtml(v.customer_name || "-")}</div>
-          <div style="margin-top:8px; display:flex; gap:8px;">
-            <button class="btn btn-success" style="margin:0; padding:10px;" onclick="resumeTicket('${v.id}')">Open & Print</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function resumeTicket(id) {
-      const v = allVouchers.find(x => String(x.id) === String(id));
-      if (!v) return;
-      activeTicket = v;
-      showActiveTicket();
+      document.getElementById("pending-details").textContent =
+        `${pending.plan} ($${Number(pending.price || 0).toFixed(2)}) • Code: ${pending.code} • Customer: ${pending.customer_name || "N/A"}`;
     }
 
     async function issueVoucher() {
@@ -397,182 +268,180 @@ const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
       localStorage.setItem(AGENT_KEY, agent);
 
       const candidate = allVouchers.find(v =>
-        v.status === "unsold" &&
-        v.package === selectedPlan.pkg &&
-        Number(v.price).toFixed(2) === selectedPlan.price.toFixed(2)
+        (v.status || "").toLowerCase() === "unsold" &&
+        v.plan === selectedPlan.plan &&
+        Number(v.price || 0).toFixed(2) === selectedPlan.price.toFixed(2)
       );
       if (!candidate) return alert("No stock left for this package.");
 
-      try {
-        const updated = await sbFetch(`${TABLE}?id=eq.${candidate.id}&status=eq.unsold`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            status: "pending_print",
-            customer_name: custName,
-            customer_phone: custPhone || null,
-            sold_by: agent,
-            payment_status: payType,
-            paid_at: payType === "paid" ? new Date().toISOString() : null
-          })
-        });
-        if (!updated.length) {
-          alert("That voucher was just taken by another agent. Refreshing stock...");
-          return loadVouchers();
-        }
-        activeTicket = updated[0];
-        document.getElementById("cust-name").value = "";
-        document.getElementById("cust-phone").value = "";
+      const now = new Date().toISOString();
+      const updated = await sbFetch(`${TABLE}?id=eq.${candidate.id}&status=eq.unsold`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: "pending_print",
+          customer_name: custName,
+          customer_phone: custPhone || null,
+          sold_by: agent,
+          payment_status: payType,
+          paid_at: payType === "paid" ? now : null
+        })
+      });
+
+      if (!updated.length) {
         await loadVouchers();
-        showActiveTicket();
-        printCurrentTicket();
-      } catch (e) {
-        alert("Error locking voucher: " + e.message);
+        return alert("That voucher was just taken. Please tap Issue again.");
       }
+
+      activeTicket = updated[0];
+      showActiveTicket(activeTicket);
+      await loadVouchers();
+      await printCurrentTicket();
     }
 
-    function showActiveTicket() {
-      if (!activeTicket) return;
+    function showActiveTicket(v) {
       document.getElementById("active-ticket-card").style.display = "block";
-      document.getElementById("ticket-pkg").textContent = `${activeTicket.package} — $${Number(activeTicket.price).toFixed(2)} (${activeTicket.payment_status.toUpperCase()})`;
-      document.getElementById("ticket-code").textContent = activeTicket.code;
-      document.getElementById("ticket-cust").textContent = `Customer: ${activeTicket.customer_name}`;
+      document.getElementById("t-plan").textContent = `${v.plan} ($${Number(v.price || 0).toFixed(2)})`;
+      document.getElementById("t-code").textContent = v.code;
+      document.getElementById("t-meta").textContent =
+        `Customer: ${v.customer_name || "-"} • ${(v.payment_status || "paid").toUpperCase()}`;
     }
 
-    function printCurrentTicket() {
+    async function cancelPendingTicket() {
+      if (!activeTicket || activeTicket.status !== "pending_print") return;
+      await sbFetch(`${TABLE}?id=eq.${activeTicket.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: "unsold",
+          customer_name: null,
+          customer_phone: null,
+          sold_by: null,
+          payment_status: null,
+          paid_at: null
+        })
+      });
+      activeTicket = null;
+      document.getElementById("active-ticket-card").style.display = "none";
+      await loadVouchers();
+    }
+
+    async function printCurrentTicket() {
       if (!activeTicket) return;
+      const v = activeTicket;
       const lines = [
-        "MULTICON HOTSPOT",
-        "------------------------",
-        `PLAN: ${activeTicket.package} ($${Number(activeTicket.price).toFixed(2)})`,
-        `CODE: ${activeTicket.code}`,
-        `NAME: ${activeTicket.customer_name}`,
-        `STATUS: ${activeTicket.payment_status === "paid" ? "PAID" : "CREDIT"}`,
-        "------------------------"
+        "--------------------------------",
+        "       MULTICON HOTSPOT         ",
+        "--------------------------------",
+        `PLAN: ${v.plan} ($${Number(v.price || 0).toFixed(2)})`,
+        `CODE: ${v.code}`,
+        `NAME: ${v.customer_name || "-"}`,
+        `STATUS: ${(v.payment_status || "paid").toUpperCase()}`,
+        `AGENT: ${v.sold_by || "-"}`,
+        `DATE: ${new Date().toLocaleString()}`,
+        "--------------------------------\n\n\n"
       ].join("\n");
 
-      if (window.RawBT) {
-        window.RawBT.printText(lines + "\n\n");
-      } else {
-        const encoded = encodeURIComponent(lines + "\n\n");
-        window.location.href = "rawbt:" + encoded;
-      }
-    }
-
-    async function confirmPrinted() {
-      if (!activeTicket) return;
       try {
-        await sbFetch(`${TABLE}?id=eq.${activeTicket.id}`, {
+        if (!navigator.bluetooth) throw new Error("Web Bluetooth not supported in this browser.");
+        if (!btDevice || !btDevice.gatt.connected) {
+          btDevice = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "49535343-fe7d-4ae5-8fa9-9fafd205e455"]
+          });
+        }
+        const server = await btDevice.gatt.connect();
+        const services = await server.getPrimaryServices();
+        let writeChar = null;
+        for (const svc of services) {
+          const chars = await svc.getCharacteristics();
+          writeChar = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+          if (writeChar) break;
+        }
+        if (!writeChar) throw new Error("No writable printer characteristic found.");
+        const data = new TextEncoder().encode(lines);
+        for (let i = 0; i < data.length; i += 100) {
+          await writeChar.writeValue(data.slice(i, i + 100));
+        }
+      } catch (err) {
+        alert("Printer notice: " + err.message + "\n\nVoucher code is: " + v.code);
+      }
+
+      if (v.status === "pending_print") {
+        const finalized = await sbFetch(`${TABLE}?id=eq.${v.id}`, {
           method: "PATCH",
           body: JSON.stringify({
             status: "sold",
             sold_at: new Date().toISOString()
           })
         });
-        activeTicket = null;
-        document.getElementById("active-ticket-card").style.display = "none";
+        if (finalized.length) activeTicket = finalized[0];
         await loadVouchers();
-      } catch (e) {
-        alert("Error confirming sale: " + e.message);
-      }
-    }
-
-    async function cancelPending() {
-      if (!activeTicket) return;
-      if (!confirm("Return this voucher back to unsold stock?")) return;
-      try {
-        await sbFetch(`${TABLE}?id=eq.${activeTicket.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            status: "unsold",
-            customer_name: null,
-            customer_phone: null,
-            sold_by: null,
-            payment_status: "paid",
-            paid_at: null
-          })
-        });
-        activeTicket = null;
-        document.getElementById("active-ticket-card").style.display = "none";
-        await loadVouchers();
-      } catch (e) {
-        alert("Error cancelling: " + e.message);
       }
     }
 
     function renderCredit() {
-      const unpaid = allVouchers.filter(v => v.status === "sold" && v.payment_status === "unpaid");
-      const total = unpaid.reduce((s, v) => s + Number(v.price || 0), 0);
-      document.getElementById("credit-count").textContent = unpaid.length;
-      document.getElementById("credit-total").textContent = "$" + total.toFixed(2);
-
       const list = document.getElementById("credit-list");
+      const unpaid = allVouchers.filter(v => v.status === "sold" && v.payment_status === "unpaid");
       if (!unpaid.length) {
-        list.innerHTML = "<p>No unpaid credit balances.</p>";
+        list.innerHTML = `<div class="muted">No unpaid credit vouchers.</div>`;
         return;
       }
       list.innerHTML = unpaid.map(v => `
-        <div class="list-item">
-          <div class="list-top">
-            <strong>${escapeHtml(v.customer_name || "Unknown")}</strong>
-            <span class="badge badge-unpaid">$${Number(v.price).toFixed(2)} Unpaid</span>
+        <div class="row-item">
+          <div>
+            <strong>${v.customer_name || "Unknown"} (${v.customer_phone || "No phone"})</strong>
+            <div class="muted">${v.plan} • $${Number(v.price || 0).toFixed(2)} • Code: ${v.code} • Agent: ${v.sold_by || "-"}</div>
           </div>
-          <div>Phone: ${escapeHtml(v.customer_phone || "-")}</div>
-          <div>Plan: ${escapeHtml(v.package)} • Code: <strong>${escapeHtml(v.code)}</strong></div>
-          <div style="font-size:14px; color:var(--muted);">Issued by ${escapeHtml(v.sold_by || "-")}</div>
-          <button class="btn btn-success" style="margin-top:8px; padding:10px;" onclick="markCreditPaid('${v.id}')">Mark Paid</button>
+          <button class="ok-btn" onclick="markPaid('${v.id}')">Mark Paid</button>
         </div>
       `).join("");
     }
 
-    async function markCreditPaid(id) {
-      if (!confirm("Confirm cash received for this credit voucher?")) return;
-      try {
-        await sbFetch(`${TABLE}?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            payment_status: "paid",
-            paid_at: new Date().toISOString()
-          })
-        });
-        await loadVouchers();
-        renderCredit();
-      } catch (e) {
-        alert("Error updating payment: " + e.message);
-      }
+    async function markPaid(id) {
+      await sbFetch(`${TABLE}?id=eq.${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ payment_status: "paid", paid_at: new Date().toISOString() })
+      });
+      await loadVouchers();
+      renderCredit();
     }
 
     function renderLookup() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const q = document.getElementById("lookup-query").value.trim().toLowerCase();
       const list = document.getElementById("lookup-list");
       const matches = allVouchers.filter(v =>
-        v.status !== "unsold" && (
-          !q ||
+        v.status !== "unsold" &&
+        (!q ||
           (v.customer_name || "").toLowerCase().includes(q) ||
           (v.customer_phone || "").toLowerCase().includes(q) ||
-          (v.code || "").toLowerCase().includes(q)
-        )
+          (v.code || "").toLowerCase().includes(q))
       ).slice(0, 30);
 
       if (!matches.length) {
-        list.innerHTML = "<p>No matching vouchers found.</p>";
+        list.innerHTML = `<div class="muted">No matching issued vouchers.</div>`;
         return;
       }
       list.innerHTML = matches.map(v => `
-        <div class="list-item">
-          <div class="list-top">
-            <strong>${escapeHtml(v.customer_name || "No Name")}</strong>
-            <span class="badge ${v.payment_status === "unpaid" ? "badge-unpaid" : "badge-paid"}">${escapeHtml(v.payment_status || "paid")}</span>
+        <div class="row-item">
+          <div>
+            <strong>${v.code} — ${v.plan} ($${Number(v.price || 0).toFixed(2)})</strong>
+            <div class="muted">${v.customer_name || "-"} • ${v.customer_phone || "-"} • ${(v.payment_status || "").toUpperCase()}</div>
           </div>
-          <div class="token-code" style="font-size:26px; text-align:left;">${escapeHtml(v.code)}</div>
-          <div>${escapeHtml(v.package)} ($${Number(v.price).toFixed(2)}) • Phone: ${escapeHtml(v.customer_phone || "-")}</div>
-          <div style="font-size:14px; color:var(--muted);">Agent: ${escapeHtml(v.sold_by || "-")}</div>
+          <button class="secondary-btn" style="width:auto;margin:0;" onclick='reprintById("${v.id}")'>Reprint</button>
         </div>
       `).join("");
     }
 
+    function reprintById(id) {
+      const v = allVouchers.find(x => String(x.id) === String(id));
+      if (!v) return;
+      activeTicket = v;
+      showActiveTicket(v);
+      printCurrentTicket();
+    }
+
     function unlockAdmin() {
-      const pin = document.getElementById("admin-pin-input").value;
-      if (pin !== String(cfg.adminPin || "1234")) return alert("Incorrect PIN");
+      const entered = document.getElementById("pin-input").value.trim();
+      if (entered !== String(cfg.adminPin || "1234")) return alert("Wrong PIN");
       adminUnlocked = true;
       document.getElementById("admin-lock").style.display = "none";
       document.getElementById("admin-panel").style.display = "block";
@@ -581,61 +450,33 @@ const getCode = v => v.code || v.voucher_code || v.pin || v.token || "";
 
     function renderAdmin() {
       const sold = allVouchers.filter(v => v.status === "sold");
-      const unsold = allVouchers.filter(v => v.status === "unsold");
-      const cash = sold.filter(v => v.payment_status !== "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
-      const credit = sold.filter(v => v.payment_status === "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
+      const unsold = allVouchers.filter(v => (v.status || "").toLowerCase() === "unsold");
+      const paidTotal = sold.filter(v => v.payment_status === "paid").reduce((s, v) => s + Number(v.price || 0), 0);
+      const creditTotal = sold.filter(v => v.payment_status === "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
 
-      document.getElementById("stat-cash").textContent = "$" + cash.toFixed(2);
-      document.getElementById("stat-credit").textContent = "$" + credit.toFixed(2);
-      document.getElementById("stat-sold").textContent = sold.length;
-      document.getElementById("stat-unsold").textContent = unsold.length;
+      document.getElementById("admin-stats").innerHTML = `
+        <div class="stat-box"><span class="muted">Cash Collected</span><strong>$${paidTotal.toFixed(2)}</strong></div>
+        <div class="stat-box"><span class="muted">Unpaid Credit</span><strong>$${creditTotal.toFixed(2)}</strong></div>
+        <div class="stat-box"><span class="muted">Vouchers Sold</span><strong>${sold.length}</strong></div>
+        <div class="stat-box"><span class="muted">In Stock</span><strong>${unsold.length}</strong></div>
+      `;
 
-      const tiers = new Map();
+      const byPlan = new Map();
       sold.forEach(v => {
-        const k = `${v.package} ($${Number(v.price).toFixed(2)})`;
-        tiers.set(k, (tiers.get(k) || 0) + 1);
+        const k = `${v.plan} ($${Number(v.price || 0).toFixed(2)})`;
+        byPlan.set(k, (byPlan.get(k) || 0) + 1);
       });
-      document.getElementById("tier-breakdown").innerHTML = Array.from(tiers.entries())
-        .map(([k, count]) => `<div style="padding:6px 0; border-top:1px solid var(--border);"><strong>${escapeHtml(k)}:</strong> ${count} sold</div>`)
-        .join("");
+      document.getElementById("admin-breakdown").innerHTML = Array.from(byPlan.entries())
+        .map(([k, c]) => `<div class="row-item"><span>${k}</span><strong>${c} sold</strong></div>`)
+        .join("") || `<div class="muted">No sales recorded yet.</div>`;
     }
 
-    async function importCodes() {
-      const pkg = document.getElementById("imp-pkg").value.trim();
-      const price = parseFloat(document.getElementById("imp-price").value);
-      const lines = document.getElementById("imp-codes").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!pkg || isNaN(price) || !lines.length) return alert("Fill in package, price, and at least one code.");
-
-      const rows = lines.map(code => ({
-        code,
-        package: pkg,
-        price,
-        status: "unsold",
-        payment_status: "paid"
-      }));
-
-      try {
-        await sbFetch(TABLE, { method: "POST", body: JSON.stringify(rows) });
-        document.getElementById("imp-codes").value = "";
-        alert(`Uploaded ${rows.length} vouchers!`);
-        await loadVouchers();
-      } catch (e) {
-        alert("Upload failed: " + e.message);
-      }
-    }
-
-    function saveConnection() {
-      cfg.url = document.getElementById("sb-url").value.trim();
+    function saveConfig() {
+      cfg.url = document.getElementById("sb-url").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
       cfg.key = document.getElementById("sb-key").value.trim();
       cfg.adminPin = document.getElementById("sb-pin").value.trim() || "1234";
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       loadVouchers();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
     }
 
     loadVouchers();
