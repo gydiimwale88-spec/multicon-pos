@@ -20,6 +20,7 @@
     .tab { display: none; }
     .tab.active { display: block; }
     h2 { margin: 0 0 12px; font-size: 17px; }
+    h3 { margin: 14px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
     input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
     .plans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -42,6 +43,10 @@
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
     .stat-box strong { display: block; font-size: 18px; }
+    .date-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .date-bar input { flex: 1; }
+    .badge-cash { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .badge-credit { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -125,7 +130,17 @@
 
       <div id="admin-panel" style="display:none;">
         <div class="card">
-          <h2>Sales & Stock Summary</h2>
+          <h2>Daily Sales Report (End of Day)</h2>
+          <div class="date-bar">
+            <input id="report-date" type="date" onchange="renderDailyReport()" />
+            <button class="ok-btn" type="button" onclick="exportDailyCSV()">Export Excel</button>
+          </div>
+          <div id="daily-stats" class="stats-grid"></div>
+          <div id="daily-grouped-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>All-Time Stock & Cumulative Summary</h2>
           <div id="admin-stats" class="stats-grid"></div>
           <div id="admin-breakdown"></div>
         </div>
@@ -133,9 +148,9 @@
         <div class="card">
           <h2>Supabase Connection</h2>
           <label>Supabase Project URL (ends in .supabase.co)</label>
-          <input id="sb-url" type="url" placeholder="https://kqbqzfcdbkqgkpumjerh.supabase.co"/>
+          <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" />
           <label>Supabase Anon / Publishable Key</label>
-          <input id="sb-key" type="text" placeholder="sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr"/>
+          <input id="sb-key" type="text" placeholder="eyJ... or sb_publishable_..." />
           <label>Admin PIN</label>
           <input id="sb-pin" type="text" placeholder="1234" />
           <button class="primary-btn" onclick="saveConfig()">Save & Reconnect</button>
@@ -149,7 +164,7 @@
     const AGENT_KEY = "multicon_agent_name_v1";
     const TABLE = "vouchers";
 
-    let cfg = Object.assign({ url: "https://kqbqzfcdbkqgkpumjerh.supabase.co", key: "sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
+    let cfg = Object.assign({ url: "", key: "", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
     let allVouchers = [];
     let selectedPlan = null;
     let payType = "paid";
@@ -161,6 +176,10 @@
     document.getElementById("sb-url").value = cfg.url || "";
     document.getElementById("sb-key").value = cfg.key || "";
     document.getElementById("sb-pin").value = cfg.adminPin || "1234";
+
+    // Default Daily Sales date picker to today's local date (YYYY-MM-DD)
+    const todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    document.getElementById("report-date").value = todayLocal;
 
     function switchTab(name, btn) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -380,7 +399,9 @@
 
     function renderCredit() {
       const list = document.getElementById("credit-list");
-      const unpaid = allVouchers.filter(v => v.status === "sold" && v.payment_status === "unpaid");
+      const unpaid = allVouchers
+        .filter(v => v.status === "sold" && v.payment_status === "unpaid")
+        .sort((a, b) => new Date(b.sold_at || 0) - new Date(a.sold_at || 0));
       if (!unpaid.length) {
         list.innerHTML = `<div class="muted">No unpaid credit vouchers.</div>`;
         return;
@@ -408,13 +429,16 @@
     function renderLookup() {
       const q = document.getElementById("lookup-query").value.trim().toLowerCase();
       const list = document.getElementById("lookup-list");
-      const matches = allVouchers.filter(v =>
-        v.status !== "unsold" &&
-        (!q ||
-          (v.customer_name || "").toLowerCase().includes(q) ||
-          (v.customer_phone || "").toLowerCase().includes(q) ||
-          (v.code || "").toLowerCase().includes(q))
-      ).slice(0, 30);
+      const matches = allVouchers
+        .filter(v =>
+          v.status !== "unsold" &&
+          (!q ||
+            (v.customer_name || "").toLowerCase().includes(q) ||
+            (v.customer_phone || "").toLowerCase().includes(q) ||
+            (v.code || "").toLowerCase().includes(q))
+        )
+        .sort((a, b) => new Date(b.sold_at || 0) - new Date(a.sold_at || 0))
+        .slice(0, 30);
 
       if (!matches.length) {
         list.innerHTML = `<div class="muted">No matching issued vouchers.</div>`;
@@ -448,15 +472,99 @@
       renderAdmin();
     }
 
+    function getLocalDateStr(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function getDailySalesRows(dateStr) {
+      return allVouchers
+        .filter(v => v.status === "sold" && getLocalDateStr(v.sold_at) === dateStr)
+        .sort((a, b) => new Date(b.sold_at || 0) - new Date(a.sold_at || 0));
+    }
+
+    function renderDailyReport() {
+      const dateStr = document.getElementById("report-date").value;
+      const rows = getDailySalesRows(dateStr);
+      const cashRows = rows.filter(v => (v.payment_status || "paid") === "paid");
+      const creditRows = rows.filter(v => v.payment_status === "unpaid");
+
+      const cashSum = cashRows.reduce((s, v) => s + Number(v.price || 0), 0);
+      const creditSum = creditRows.reduce((s, v) => s + Number(v.price || 0), 0);
+
+      document.getElementById("daily-stats").innerHTML = `
+        <div class="stat-box"><span class="muted">Day Cash (${cashRows.length})</span><strong>$${cashSum.toFixed(2)}</strong></div>
+        <div class="stat-box"><span class="muted">Day Credit (${creditRows.length})</span><strong>$${creditSum.toFixed(2)}</strong></div>
+      `;
+
+      const formatRow = v => {
+        const time = v.sold_at ? new Date(v.sold_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        return `<div class="row-item">
+          <div>
+            <strong>${v.customer_name || "Unknown"}</strong> <span class="muted">(${v.customer_phone || "No phone"})</span>
+            <div class="muted">${time} • ${v.plan} ($${Number(v.price || 0).toFixed(2)}) • Code: ${v.code} • Agent: ${v.sold_by || "-"}</div>
+          </div>
+          <strong>$${Number(v.price || 0).toFixed(2)}</strong>
+        </div>`;
+      };
+
+      document.getElementById("daily-grouped-list").innerHTML = `
+        <h3><span class="badge-cash">CASH SALES (${cashRows.length})</span></h3>
+        ${cashRows.length ? cashRows.map(formatRow).join("") : `<div class="muted">No cash sales on ${dateStr}.</div>`}
+        <h3><span class="badge-credit">CREDIT SALES (${creditRows.length})</span></h3>
+        ${creditRows.length ? creditRows.map(formatRow).join("") : `<div class="muted">No credit sales on ${dateStr}.</div>`}
+      `;
+    }
+
+    function exportDailyCSV() {
+      const dateStr = document.getElementById("report-date").value;
+      const rows = getDailySalesRows(dateStr);
+      if (!rows.length) return alert("No sales recorded on " + dateStr + " to export.");
+
+      // Sort Cash group first (newest first), then Credit group (newest first)
+      const ordered = [
+        ...rows.filter(v => (v.payment_status || "paid") === "paid"),
+        ...rows.filter(v => v.payment_status === "unpaid")
+      ];
+
+      const esc = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Group", "Time", "Customer Name", "Phone", "Plan", "Price", "Voucher Code", "Agent"];
+      const csvLines = [
+        headers.join(","),
+        ...ordered.map(v => [
+          (v.payment_status || "paid") === "paid" ? "CASH" : "CREDIT",
+          v.sold_at ? new Date(v.sold_at).toLocaleString() : "",
+          v.customer_name || "",
+          v.customer_phone || "",
+          v.plan || "",
+          Number(v.price || 0).toFixed(2),
+          v.code || "",
+          v.sold_by || ""
+        ].map(esc).join(","))
+      ];
+
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Multicon_Daily_Sales_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function renderAdmin() {
+      renderDailyReport();
       const sold = allVouchers.filter(v => v.status === "sold");
       const unsold = allVouchers.filter(v => (v.status || "").toLowerCase() === "unsold");
       const paidTotal = sold.filter(v => v.payment_status === "paid").reduce((s, v) => s + Number(v.price || 0), 0);
       const creditTotal = sold.filter(v => v.payment_status === "unpaid").reduce((s, v) => s + Number(v.price || 0), 0);
 
       document.getElementById("admin-stats").innerHTML = `
-        <div class="stat-box"><span class="muted">Cash Collected</span><strong>$${paidTotal.toFixed(2)}</strong></div>
-        <div class="stat-box"><span class="muted">Unpaid Credit</span><strong>$${creditTotal.toFixed(2)}</strong></div>
+        <div class="stat-box"><span class="muted">Total Cash</span><strong>$${paidTotal.toFixed(2)}</strong></div>
+        <div class="stat-box"><span class="muted">Total Credit</span><strong>$${creditTotal.toFixed(2)}</strong></div>
         <div class="stat-box"><span class="muted">Vouchers Sold</span><strong>${sold.length}</strong></div>
         <div class="stat-box"><span class="muted">In Stock</span><strong>${unsold.length}</strong></div>
       `;
@@ -467,13 +575,13 @@
         byPlan.set(k, (byPlan.get(k) || 0) + 1);
       });
       document.getElementById("admin-breakdown").innerHTML = Array.from(byPlan.entries())
-        .map(([k, c]) => `<div class="row-item"><span>${k}</span><strong>${c} sold</strong></div>`)
+        .map(([k, c]) => `<div class="row"-item"><span>${k}</span><strong>${c} sold</strong></div>`)
         .join("") || `<div class="muted">No sales recorded yet.</div>`;
     }
 
     function saveConfig() {
-      cfg.url = document.getElementById("sb-url").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
-      cfg.key = document.getElementById("sb-key").value.trim();
+      cfg.url = document.getElementById("https://kqbqzfcdbkqgkpumjerh.supabase.co").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
+      cfg.key = document.getElementById("sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr").value.trim();
       cfg.adminPin = document.getElementById("sb-pin").value.trim() || "1234";
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       loadVouchers();
