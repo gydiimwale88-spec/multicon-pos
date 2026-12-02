@@ -148,9 +148,9 @@
         <div class="card">
           <h2>Supabase Connection</h2>
           <label>Supabase Project URL (ends in .supabase.co)</label>
-          <input id="sb-url" type="url" placeholder="https://kqbqzfcdbkqgkpumjerh.supabase.co" />
+          <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" />
           <label>Supabase Anon / Publishable Key</label>
-          <input id="sb-key" type="text" placeholder="sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr" />
+          <input id="sb-key" type="text" placeholder="eyJ... or sb_publishable_..." />
           <label>Admin PIN</label>
           <input id="sb-pin" type="text" placeholder="1234" />
           <button class="primary-btn" onclick="saveConfig()">Save & Reconnect</button>
@@ -164,7 +164,7 @@
     const AGENT_KEY = "multicon_agent_name_v1";
     const TABLE = "vouchers";
 
-    let cfg = Object.assign({ url: "", key: "", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
+    let cfg = Object.assign({ url: "https://kqbqzfcdbkqgkpumjerh.supabase.co", key: "sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr", adminPin: "1234" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
     let allVouchers = [];
     let selectedPlan = null;
     let payType = "paid";
@@ -575,13 +575,13 @@
         byPlan.set(k, (byPlan.get(k) || 0) + 1);
       });
       document.getElementById("admin-breakdown").innerHTML = Array.from(byPlan.entries())
-        .map(([k, c]) => `<div class="row"-item"><span>${k}</span><strong>${c} sold</strong></div>`)
+        .map(([k, c]) => `<div class="row-item"><span>${k}</span><strong>${c} sold</strong></div>`)
         .join("") || `<div class="muted">No sales recorded yet.</div>`;
     }
 
     function saveConfig() {
-      cfg.url = document.getElementById("https://kqbqzfcdbkqgkpumjerh.supabase.co").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
-      cfg.key = document.getElementById("sb_publishable_pz_7eG5vFW2bLmFkJC9PXw__OHPKAUr").value.trim();
+      cfg.url = document.getElementById("sb-url").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1.*$/, "");
+      cfg.key = document.getElementById("sb-key").value.trim();
       cfg.adminPin = document.getElementById("sb-pin").value.trim() || "1234";
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       loadVouchers();
